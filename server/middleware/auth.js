@@ -59,3 +59,19 @@ export const verifySuperAdmin = (req, res, next) => {
         next(createError(500, err.message));
     }
 };
+
+export const verifyIsSameUser = (req, res, next) => {
+    try {
+        const { userId } = req.params;
+        const isSameUser = req.user?._id?.toString() === userId?.toString();
+        const isPrivilegedUser = ['manager', 'super_admin'].includes(req.user?.role);
+
+        if (isSameUser || isPrivilegedUser) {
+            return next();
+        }
+
+        return next(createError(403, 'You can only access your own user data'));
+    } catch (err) {
+        next(createError(500, err.message));
+    }
+};
